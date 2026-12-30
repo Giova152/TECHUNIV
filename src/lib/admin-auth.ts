@@ -63,9 +63,9 @@ export async function isAdminAuthenticated(): Promise<boolean> {
 }
 
 function safeEqual(input: string, expected: string): boolean {
-  const a = Buffer.from(input, "utf8");
-  const b = Buffer.from(expected, "utf8");
-  if (a.length !== b.length) return false;
+  // Hash both values with SHA-256 so buffer lengths are always 32 bytes (no length leak)
+  const a = crypto.createHash("sha256").update(input, "utf8").digest();
+  const b = crypto.createHash("sha256").update(expected, "utf8").digest();
   return crypto.timingSafeEqual(a, b);
 }
 

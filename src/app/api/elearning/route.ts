@@ -5,7 +5,9 @@ import {
   checkRateLimit,
   generateReference,
   getClientIp,
+  readJsonBodyWithLimit,
   sanitizeText,
+  verifySameOrigin,
 } from "@/lib/security";
 import { saveSubmission } from "@/lib/storage";
 import {
@@ -44,6 +46,9 @@ const elearningSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  }
   const ip = getClientIp(request);
   const rate = checkRateLimit(`elearning:${ip}`, 8, 60_000);
   if (!rate.allowed) {
@@ -53,12 +58,11 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Corps JSON invalide." }, { status: 400 });
+  const bodyResult = await readJsonBodyWithLimit(request, 24_576);
+  if (!bodyResult.ok) {
+    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
+  const body = bodyResult.data;
 
   const parsed = elearningSchema.safeParse(body);
   if (!parsed.success) {

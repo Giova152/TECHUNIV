@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { readJsonBodyWithLimit, verifySameOrigin } from "@/lib/security";
 import {
   deleteBlogPost,
   deleteProject,
@@ -88,16 +89,18 @@ const settingsSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request, true)) {
+    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
-  let body: { entity?: string; data?: unknown };
-  try {
-    body = (await request.json()) as { entity?: string; data?: unknown };
-  } catch {
-    return NextResponse.json({ error: "JSON invalide." }, { status: 400 });
+  const bodyResult = await readJsonBodyWithLimit(request, 65_536);
+  if (!bodyResult.ok) {
+    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
+  const body = bodyResult.data as { entity?: string; data?: unknown };
 
   if (body.entity === "blog") {
     const parsed = blogSchema.safeParse(body.data);
@@ -202,16 +205,18 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!verifySameOrigin(request, true)) {
+    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
-  let body: { entity?: string; id?: string };
-  try {
-    body = (await request.json()) as { entity?: string; id?: string };
-  } catch {
-    return NextResponse.json({ error: "JSON invalide." }, { status: 400 });
+  const bodyResult = await readJsonBodyWithLimit(request, 8_192);
+  if (!bodyResult.ok) {
+    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
+  const body = bodyResult.data as { entity?: string; id?: string };
 
   if (!body.id) {
     return NextResponse.json({ error: "Identifiant requis." }, { status: 400 });

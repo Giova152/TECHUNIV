@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { stripHeaderInjection } from "./security";
 
 export interface EmailPayload {
   to: string;
@@ -16,8 +17,17 @@ export interface EmailDeliveryResult {
 }
 
 export async function sendTransactionalEmail(
-  payload: EmailPayload
+  rawPayload: EmailPayload
 ): Promise<EmailDeliveryResult> {
+  const payload: EmailPayload = {
+    to: stripHeaderInjection(rawPayload.to),
+    subject: stripHeaderInjection(rawPayload.subject),
+    html: rawPayload.html,
+    text: rawPayload.text,
+    replyTo: rawPayload.replyTo
+      ? stripHeaderInjection(rawPayload.replyTo)
+      : undefined,
+  };
   const resendApiKey = process.env.RESEND_API_KEY?.trim();
   const fromAddress =
     process.env.RESEND_FROM?.trim() ||

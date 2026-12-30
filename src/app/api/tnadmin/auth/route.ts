@@ -6,7 +6,12 @@ import {
   signAdminToken,
   verifyAdminCredentials,
 } from "@/lib/admin-auth";
-import { checkRateLimit, getClientIp } from "@/lib/security";
+import {
+  checkRateLimit,
+  getClientIp,
+  readJsonBodyWithLimit,
+  verifySameOrigin,
+} from "@/lib/security";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Adresse email invalide."),
@@ -19,21 +24,33 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const ip = getClientIp(request);
-  const rate = checkRateLimit(`tnadmin-login:${ip}`, 8, 60_000);
-  if (!rate.allowed) {
+  if (!verifySameOrigin(request, true)) {
     return NextResponse.json(
-      { error: "Trop de tentatives. Patientez une minute." },
+      { error: "Origine non autorisée." },
+      { status: 403 }
+    );
+  }
+
+  const ip = getClientIp(request);
+  const lockout = checkRateLimit(`tnadmin-lockout:${ip}`, 5, 15 * 60_000);
+  if (!lockout.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          "Trop de tentatives échouées. Compte temporairement verrouillé (15 min).",
+      },
       { status: 429 }
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+  const bodyResult = await readJsonBodyWithLimit(request, 8_192);
+  if (!bodyResult.ok) {
+    return NextResponse.json(
+      { error: bodyResult.error },
+      { status: bodyResult.status }
+    );
   }
+  const body = bodyResult.data;
 
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) {

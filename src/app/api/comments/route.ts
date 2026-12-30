@@ -2,7 +2,9 @@ import {
   checkRateLimit,
   generateReference,
   getClientIp,
+  readJsonBodyWithLimit,
   sanitizeText,
+  verifySameOrigin,
 } from "@/lib/security";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -46,6 +48,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  }
   const ip = getClientIp(request);
   const rate = checkRateLimit(`comments:${ip}`, 10, 60_000);
   if (!rate.allowed) {
@@ -55,12 +60,11 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Corps JSON invalide." }, { status: 400 });
+  const bodyResult = await readJsonBodyWithLimit(request, 16_384);
+  if (!bodyResult.ok) {
+    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
+  const body = bodyResult.data;
 
   const parsed = createCommentSchema.safeParse(body);
   if (!parsed.success) {
@@ -100,6 +104,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  }
   const ip = getClientIp(request);
   const rate = checkRateLimit(`like:${ip}`, 30, 60_000);
   if (!rate.allowed) {
@@ -109,12 +116,11 @@ export async function PATCH(request: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Corps JSON invalide." }, { status: 400 });
+  const bodyResult = await readJsonBodyWithLimit(request, 4_096);
+  if (!bodyResult.ok) {
+    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
+  const body = bodyResult.data;
 
   const parsed = likeSchema.safeParse(body);
   if (!parsed.success) {

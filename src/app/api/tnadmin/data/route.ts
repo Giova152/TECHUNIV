@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { readJsonBodyWithLimit, verifySameOrigin } from "@/lib/security";
 import {
   deleteComment,
   getAllBlogPosts,
@@ -57,16 +58,18 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  if (!verifySameOrigin(request, true)) {
+    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Corps JSON invalide." }, { status: 400 });
+  const bodyResult = await readJsonBodyWithLimit(request, 16_384);
+  if (!bodyResult.ok) {
+    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
+  const body = bodyResult.data;
 
   const parsed = updateStatusSchema.safeParse(body);
   if (!parsed.success) {
@@ -88,16 +91,18 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!verifySameOrigin(request, true)) {
+    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Corps JSON invalide." }, { status: 400 });
+  const bodyResult = await readJsonBodyWithLimit(request, 8_192);
+  if (!bodyResult.ok) {
+    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
+  const body = bodyResult.data;
 
   const parsed = deleteCommentSchema.safeParse(body);
   if (!parsed.success) {

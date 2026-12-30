@@ -6,7 +6,9 @@ import {
   escapeHtml,
   generateReference,
   getClientIp,
+  readJsonBodyWithLimit,
   sanitizeText,
+  verifySameOrigin,
 } from "@/lib/security";
 import { saveSubmission } from "@/lib/storage";
 
@@ -65,6 +67,9 @@ const TIMELINE_LABELS: Record<string, string> = {
 };
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
+  }
   const ip = getClientIp(request);
   const rate = checkRateLimit(`client-needs:${ip}`, 6, 60_000);
   if (!rate.allowed) {
@@ -74,12 +79,11 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Corps JSON invalide." }, { status: 400 });
+  const bodyResult = await readJsonBodyWithLimit(request, 32_768);
+  if (!bodyResult.ok) {
+    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
+  const body = bodyResult.data;
 
   const parsed = clientNeedsSchema.safeParse(body);
   if (!parsed.success) {
