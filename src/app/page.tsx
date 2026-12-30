@@ -33,7 +33,7 @@ async function HomeContent() {
       <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50/70">
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-6 space-y-6">
+            <div className="lg:col-span-6 min-w-0 space-y-6">
               <p className="text-xs font-semibold uppercase tracking-widest text-sky-700">
                 {settings.heroTagline}
               </p>
@@ -66,7 +66,7 @@ async function HomeContent() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 min-w-0">
               <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/5">
                 <div className="relative aspect-[16/10] w-full">
                   <Image
@@ -210,7 +210,7 @@ async function HomeContent() {
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-950 text-white shadow-xl">
           <div className="grid gap-8 p-8 sm:p-12 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-8 space-y-5">
+            <div className="lg:col-span-8 min-w-0 space-y-5">
               <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">
                 Mot du freelancer
               </p>
@@ -231,7 +231,7 @@ async function HomeContent() {
               </div>
             </div>
 
-            <div className="lg:col-span-4 space-y-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+            <div className="lg:col-span-4 min-w-0 space-y-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
               <div className="flex items-center gap-3.5">
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-slate-700">
                   <Image

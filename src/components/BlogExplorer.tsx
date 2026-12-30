@@ -75,7 +75,7 @@ export function BlogExplorer({ posts }: { posts: BlogPost[] }) {
           {filtered.map((post) => (
             <article
               key={post.slug}
-              className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md"
+              className="group min-w-0 flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs">

@@ -19,7 +19,7 @@ async function RdList() {
       {rdProjects.map((item) => (
         <article
           key={item.id}
-          className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6"
+          className="min-w-0 flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6"
         >
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">

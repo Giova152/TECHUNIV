@@ -731,7 +731,7 @@ export function TnAdminDashboard({
         <div className="grid gap-8 lg:grid-cols-12">
           <form
             onSubmit={handleCreatePost}
-            className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 space-y-4 h-fit"
+            className="lg:col-span-5 min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4 h-fit"
           >
             <h2 className="text-base font-bold text-slate-950 flex items-center gap-2">
               <Plus className="h-4 w-4 text-sky-600" />
@@ -746,7 +746,7 @@ export function TnAdminDashboard({
               placeholder="Titre de l'article"
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
             />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
                 value={postCategory}
                 onChange={(e) =>
@@ -791,7 +791,7 @@ export function TnAdminDashboard({
             </button>
           </form>
 
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 min-w-0 space-y-6">
             <div className="space-y-3">
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
                 Articles publiés ({posts.length})
@@ -861,7 +861,7 @@ export function TnAdminDashboard({
         <div className="grid gap-8 lg:grid-cols-12">
           <form
             onSubmit={handleCreateProject}
-            className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 space-y-4 h-fit"
+            className="lg:col-span-5 min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4 h-fit"
           >
             <h2 className="text-base font-bold text-slate-950 flex items-center gap-2">
               <Plus className="h-4 w-4 text-sky-600" />
@@ -883,7 +883,7 @@ export function TnAdminDashboard({
               placeholder="Sous-titre"
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
             />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
                 value={projCategory}
                 onChange={(e) =>
@@ -934,7 +934,7 @@ export function TnAdminDashboard({
             </button>
           </form>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {projects.map((proj) => (
               <div
                 key={proj.id}
@@ -974,13 +974,13 @@ export function TnAdminDashboard({
         <div className="grid gap-8 lg:grid-cols-12">
           <form
             onSubmit={handleCreateRd}
-            className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 space-y-4 h-fit"
+            className="lg:col-span-5 min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4 h-fit"
           >
             <h2 className="text-base font-bold text-slate-950 flex items-center gap-2">
               <Plus className="h-4 w-4 text-sky-600" />
               Ajouter un axe R&amp;D
             </h2>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
                 required
@@ -1009,7 +1009,7 @@ export function TnAdminDashboard({
               placeholder="Titre du sujet de recherche"
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
             />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
                 required
@@ -1053,7 +1053,7 @@ export function TnAdminDashboard({
             </button>
           </form>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {rdProjects.map((rd) => (
               <div
                 key={rd.id}

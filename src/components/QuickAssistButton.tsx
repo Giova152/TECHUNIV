@@ -10,7 +10,7 @@ export function QuickAssistButton() {
   return (
     <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
       {open && (
-        <div className="w-72 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl space-y-3">
+        <div className="w-[calc(100vw-2.5rem)] max-w-xs rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl space-y-3">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2">
             <div>
               <div className="text-xs font-bold text-slate-950">

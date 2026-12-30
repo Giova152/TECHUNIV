@@ -20,7 +20,7 @@ async function FreelancerContent() {
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-14">
       {/* Header */}
       <header className="grid gap-8 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-8 space-y-4">
+        <div className="lg:col-span-8 min-w-0 space-y-4">
           <p className="text-xs font-semibold uppercase tracking-widest text-sky-700">
             Espace éditorial · Mot du freelancer
           </p>
@@ -31,7 +31,7 @@ async function FreelancerContent() {
             {profile.role} · {profile.location}
           </p>
         </div>
-        <div className="lg:col-span-4">
+        <div className="lg:col-span-4 min-w-0">
           <div className="relative mx-auto max-w-xs aspect-[3/4] overflow-hidden rounded-3xl border border-slate-200 bg-slate-100 shadow-lg">
             <Image
               src="/images/founder-portrait.jpg"
